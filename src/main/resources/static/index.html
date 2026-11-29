@@ -1,41 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
-    #This is a basic HTML template to base things off
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Testing</title>
-  <link rel="stylesheet" href="style.css">
-</head>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RunRoute Planner</title>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.js"></script>
+    <style>
+      body { margin:0; font-family: system-ui, sans-serif; }
+      #map { position:absolute; inset:0; }
+    </style>
+  </head>
 <body>
 
-  <header>
-    <h1>Testing?</h1>
-    <nav>
-      <ul>
-        <li><a href="#">Home</a></li>
-        <li><a href="#">About</a></li>
-        <li><a href="#">Services</a></li>
-        <li><a href="#">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
+<div id="map">
+</div>
 
-  <main>
-    <article>
-      <h2>Main Content Heading</h2>
-      <p>This is the primary content area of your webpage.</p>
-    </article>
+  <script>
+    (async () => {
 
-    <aside>
-      <h3>Sidebar</h3>
-      <p>Related links, ads, or author bio go here.</p>
-    </aside>
-  </main>
-
-  <footer>
-    <p>&copy; 2026 My Website. All rights reserved.</p>
-  </footer>
-
+      //Pulls the mapbox token using the config() method in MapController
+      const { mapboxToken } = await (await fetch('/api/config')).json();
+      //Sets the mapbox API token
+      mapboxgl.accessToken = mapboxToken;
+      //Creates a mapbox map
+      const map = new mapboxgl.Map({ container: 'map', style: 'mapbox://styles/mapbox/outdoors-v12', center: [0, 20], zoom: 1.6 });
+      //Adds controlls for the map gui (zoom, dragging, pin current location, etc.)
+      map.addControl(new mapboxgl.NavigationControl());
+      map.addControl(new mapboxgl.GeolocateControl());
+  
+    })();
+  </script>
 </body>
 </html>

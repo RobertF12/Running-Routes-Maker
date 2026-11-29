@@ -1,0 +1,9 @@
+services:
+  runroute:
+    build: .
+    image: rrm:v1
+    ports:
+      - "8080:8080"
+    environment:
+      MAPBOX_TOKEN: ${MAPBOX_TOKEN}
+#Docker Compose file, allows program to be run through docker and fetch the users private Mapbox Token

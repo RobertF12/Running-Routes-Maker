@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: RRM
+
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rrm
+
+  template:
+      metadata:
+        labels:
+          app: rrm
+      spec:
+        containers:
+        - name: rrm
+          image: rrm:v1
+          imagePullPolicy: Never
+          ports:
+          - containerPort: 8080
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rrm
+stringData:
+  MAPBOX_TOKEN: "pk.eyJ1Ijoicm9iZXJ0ZjEyIiwiYSI6ImNtdnN3dzl2YTAwcDQzNHExNXFuNXVwemsifQ._c7PBJ8xx5OYgqyGmxrZRQ"
+#API Token used by Mapbox to access library
+
+spec:
+  type: LoadBalancer
+  selector:
+    app: rrm
+  ports:
+    - port: 8080
+      targetPort: 8080

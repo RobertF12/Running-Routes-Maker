@@ -28,7 +28,64 @@
       //Adds controlls for the map gui (zoom, dragging, pin current location, etc.)
       map.addControl(new mapboxgl.NavigationControl());
       map.addControl(new mapboxgl.GeolocateControl());
-  
+
+      const anchors = [];   // clicked points, each [lng, lat]
+      const segs = [];      // segs[i] = the path coordinates leading to anchors[i] - Essentially a list of routes
+      const markers = [];   // the pin objects on the map
+
+      //Adds the base map once the page has loaded
+      map.on('load', () => {
+        map.addSource('route', { type: 'geojson', data: line([]) });
+        //Adds the layer for painting route lines and sets their properties
+        map.addLayer({ id: 'route', type: 'line', source: 'route',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#e11d48', 'line-width': 5 } });
+      });
+
+      //Used to change coordinates into a format mapbox understands (GeoJSON)
+      const line = c => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: c } });
+      //flattens the 2D list from segs into a 1D list
+      const allCoords = () => segs.flat();
+
+      map.on('click', async e => {
+
+        const p = [e.lngLat.lng, e.lngLat.lat]; //Coordinates of clicked location [longitude, latitude]
+        let coords = [p]; //New array with just the recent click coordinates
+
+        if (anchors.length > 0) {
+          //Previouse point location
+          const a = anchors[anchors.length - 1];
+          try {
+            //Gets the two points (a and p) long and lat from the mapbox API
+            const url = `https://api.mapbox.com/directions/v5/mapbox/walking/${a[0]},${a[1]};${p[0]},${p[1]}` +
+              `?geometries=geojson&overview=full&access_token=${mapboxgl.accessToken}`;
+            //Formats the url into a GeoJSON for the code to use
+              const j = await (await fetch(url)).json();
+            if (j.routes && j.routes[0]) {
+              //Coords becomes the route from a to p
+              //Route - list of points following roads or walkways between two coordinates
+              coords = j.routes[0].geometry.coordinates;
+            }
+          } catch { 
+            
+          }
+        }
+
+        //Add p to the list of points
+        anchors.push(p);
+        //Add the route to the list of segments
+        segs.push(coords);
+
+        //Adds a pin to the map in the clicked location
+        const pin = new mapboxgl.Marker({ color: anchors.length === 1 ? '#16a34a' : '#2563eb' }).setLngLat(p).addTo(map);
+        
+        //Adds the literal pin to the list of markers
+        markers.push(pin);
+        //Draws the line between all markers according to the routes
+        map.getSource('route').setData(line(allCoords()));
+
+      });
+
     })();
   </script>
 </body>

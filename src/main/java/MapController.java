@@ -24,6 +24,8 @@ public class MapController {
         return Map.of("mapboxToken", mapboxToken);
     }
 
+    
+
     //Exception handling method in the case of an illegal request
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> bad(IllegalArgumentException e) {

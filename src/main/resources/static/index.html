@@ -9,9 +9,20 @@
     <style>
       body { margin:0; font-family: system-ui, sans-serif; }
       #map { position:absolute; inset:0; }
+      #display { position:absolute; top:12px; left:12px; z-index:2; background:#fff; color:#111; padding:14px;
+           border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.25); width:250px; }
+      #display h1 { font-size:16px; margin:0 0 8px; }
+      button { padding:7px 10px; margin:2px 2px 2px 0; border:0; border-radius:6px; cursor:pointer; background:#e8e8e8; }
     </style>
   </head>
 <body>
+<div id="display">
+  <h1>Running Route Maker</h1>
+  <div>Click to drop points, add multiple to create a route</div>
+  <div id="dist">0.00 miles</div>
+  <button id="undo">Undo</button>
+  <button id="export">Export to Google Maps</button>
+</div>
 
 <div id="map">
 </div>
@@ -41,6 +52,7 @@
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: { 'line-color': '#e11d48', 'line-width': 5 } });
       });
+
 
       //Used to change coordinates into a format mapbox understands (GeoJSON)
       const line = c => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: c } });
@@ -83,8 +95,74 @@
         markers.push(pin);
         //Draws the line between all markers according to the routes
         map.getSource('route').setData(line(allCoords()));
+        updateDistance(totalDistance(allCoords()));
 
       });
+
+      document.getElementById('export').onclick = () => {
+          
+          if (markers.length < 2) { 
+            return; 
+          }
+          const url = googleMapsUrl(allCoords());
+          window.open(url, '_blank'); 
+
+      };
+
+      //Function used to calculate distance between two coordinates
+      function haversine([lng1, lat1], [lng2, lat2]) {
+        const R = 6371008.8; // Earth radius in meters
+        const toRad = d => d * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const h = Math.sin(dLat / 2) ** 2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+      }
+
+      //Returns total distance of all routes
+      function totalDistance(coords) {
+        let total = 0;
+        for (let i = 1; i < coords.length; i++) {
+          total += haversine(coords[i - 1], coords[i]);
+        }
+        return total;
+      }
+
+      //Updates the distance label and translates to miles
+      function updateDistance(d) {
+        document.getElementById('dist').textContent = (d / 1609.344).toFixed(2) + ' miles';
+      }
+
+      //Translates the made routes into a google maps URL
+      function googleMapsUrl(coords) {
+        if (coords.length < 2) {
+          return null;
+        }
+
+        const fmt = ([lng, lat]) => `${lat.toFixed(6)},${lng.toFixed(6)}`; // Google wants lat,lng
+        const origin = coords[0];
+        const destination = coords[coords.length - 1];
+        const middle = coords.slice(1, -1);
+
+        // Google Maps URLs allow at most 9 intermediate waypoints
+        const MAX_WAYPOINTS = 9;
+        let waypoints = middle;
+        if (middle.length > MAX_WAYPOINTS) {
+          waypoints = [];
+          for (let i = 0; i < MAX_WAYPOINTS; i++) {
+            const idx = Math.round((i + 1) * (middle.length - 1) / (MAX_WAYPOINTS + 1));
+            waypoints.push(middle[idx]);
+          }
+        }
+
+        let url = 'https://www.google.com/maps/dir/?api=1&travelmode=walking' +
+                  `&origin=${fmt(origin)}&destination=${fmt(destination)}`;
+        if (waypoints.length) {
+          url += '&waypoints=' + waypoints.map(fmt).join('%7C');
+        }
+        return url;
+      }
 
     })();
   </script>

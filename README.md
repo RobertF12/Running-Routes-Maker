@@ -9,6 +9,14 @@ Installation and Application:
 Download and unzip Running-Routes-Maker.zip.
 Navigate to folder directory in terminal.
 
+Sign up to https://account.mapbox.com/ and retrieve your API Key (begins with pk.---)
+
+Enter your key into terminal using:
+
+- Mac/Linux: export MAPBOX_TOKEN=pk.your_token_here
+- Windows PowerShell: $env:MAPBOX_TOKEN="pk.your_token_here"
+- Windows cmd: set MAPBOX_TOKEN=pk.your_token_here
+
 Run: 
     docker compose up --build
 

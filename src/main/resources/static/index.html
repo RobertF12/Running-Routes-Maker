@@ -35,7 +35,7 @@
       //Sets the mapbox API token
       mapboxgl.accessToken = mapboxToken;
       //Creates a mapbox map
-      const map = new mapboxgl.Map({ container: 'map', style: 'mapbox://styles/mapbox/outdoors-v12', center: [0, 20], zoom: 1.6 });
+      const map = new mapboxgl.Map({ container: 'map', style: 'mapbox://styles/mapbox/outdoors-v12', center: [-100, 40], zoom: 5.0 });
       //Adds controlls for the map gui (zoom, dragging, pin current location, etc.)
       map.addControl(new mapboxgl.NavigationControl());
       map.addControl(new mapboxgl.GeolocateControl());
@@ -98,6 +98,22 @@
         updateDistance(totalDistance(allCoords()));
 
       });
+
+      //Removes the last placed pin
+      document.getElementById('undo').onclick = () => {
+
+        if (anchors.length == 0) {
+          return;
+        }
+        //Removes the coordinate, route, and marker (Removes marker from map and array)
+        anchors.pop(); 
+        segs.pop(); 
+        markers.pop().remove(); 
+
+        //Refreshes the route line and total distance
+        map.getSource('route').setData(line(allCoords()));
+        updateDistance(totalDistance(allCoords()));
+      };
 
       document.getElementById('export').onclick = () => {
           
